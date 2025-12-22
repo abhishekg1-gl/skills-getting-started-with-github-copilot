@@ -192,11 +192,32 @@ footer {
 }
 
 .participants-list {
-  margin: 8px 0 0 18px;
+  margin: 8px 0 0 0;
   padding-left: 0;
-  list-style-type: disc;
+  list-style: none;
   color: #3949ab;
   font-size: 15px;
+}
+
+.participant-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.participant-email {
+  flex: 1;
+}
+
+button.participant-remove {
+  background-color: transparent;
+  color: #c62828;
+  padding: 0 6px;
+  border-radius: 4px;
+}
+
+button.participant-remove:hover {
+  background-color: transparent;
 }
 
 .participants-list li {

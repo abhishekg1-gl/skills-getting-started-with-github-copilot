@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Load activities and display them
   async function loadActivities() {
     try {
-      const response = await fetch("/activities");
+      const response = await fetch(`/activities?ts=${Date.now()}`, { cache: "no-store" });
       const activities = await response.json();
 
       activitiesList.innerHTML = "";
@@ -33,7 +33,22 @@ document.addEventListener("DOMContentLoaded", () => {
         } remaining</span>
             <ul class="participants-list">
               ${participantCount > 0
-                ? info.participants.map((email) => `<li>${email}</li>`).join("")
+                ? info.participants
+                    .map(
+                      (email) => `
+                        <li class="participant-item">
+                          <span class="participant-email">${email}</span>
+                          <button
+                            type="button"
+                            class="participant-remove"
+                            title="Remove"
+                            aria-label="Unregister ${email}"
+                            data-activity="${name}"
+                            data-email="${email}"
+                          >🗑️</button>
+                        </li>`
+                    )
+                    .join("")
                 : '<li><em>No participants yet - be the first!</em></li>'}
             </ul>
           </div>
@@ -89,6 +104,39 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       messageDiv.className = "message error";
       messageDiv.textContent = "Error signing up. Please try again.";
+      messageDiv.classList.remove("hidden");
+    }
+  });
+
+  // Handle unregister clicks
+  activitiesList.addEventListener("click", async (event) => {
+    const button = event.target.closest("button.participant-remove");
+    if (!button) return;
+
+    const activity = button.getAttribute("data-activity");
+    const email = button.getAttribute("data-email");
+
+    try {
+      const response = await fetch(
+        `/activities/${encodeURIComponent(activity)}/unregister?email=${encodeURIComponent(email)}`,
+        { method: "POST" }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        messageDiv.className = "message success";
+        messageDiv.textContent = data.message;
+        messageDiv.classList.remove("hidden");
+        await loadActivities();
+      } else {
+        messageDiv.className = "message error";
+        messageDiv.textContent = data.detail || "Error removing participant";
+        messageDiv.classList.remove("hidden");
+      }
+    } catch (error) {
+      messageDiv.className = "message error";
+      messageDiv.textContent = "Error removing participant. Please try again.";
       messageDiv.classList.remove("hidden");
     }
   });
